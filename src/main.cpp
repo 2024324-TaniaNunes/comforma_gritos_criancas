@@ -4,17 +4,17 @@
 // ---------- LIGAÇÕES ----------
 const int PINO_SENSOR = A0;   // sensor de som (Loudness)
 const int PINO_LEDS = 6;      // tira de LEDs (porta D6)
-const int NUM_LEDS = 30;      // número de LEDs da tira
+const int NUM_LEDS = 8;       // número de LEDs da fita
 
 // ---------- AJUSTES DO SOM ----------
 const int MARGEM = 60;                    // quanto acima do silêncio conta como som
-const int ALCANCE = 100;                  // quanto o som tem de subir acima do limite para acender os 30 LEDs
+const int ALCANCE = 100;                  // quanto o som tem de subir acima do limite para acender todos os LEDs
 const float VELOCIDADE_DESCIDA = 0.4;     // quantos LEDs apagam por ciclo quando o som baixa
 
 // ---------- AJUSTES DAS CORES ----------
 const int BRILHO = 20;            // 0 a 255
 const int G_AMARELO = 130;        // quanto verde tem o amarelo
-const int LARGURA_DEGRADE = 2;    // LEDs de transição em cada fronteira
+const int LARGURA_DEGRADE = 1;    // LEDs de transição em cada fronteira
 
 // ---------- AJUSTES DA RECOLHA DE DADOS ----------
 const unsigned long INTERVALO_DADOS = 250;   // escreve uma linha de dados a cada 250 ms
@@ -153,7 +153,7 @@ void desenharBarra(int nAcesos)
 }
 
 // ---------- 7. ZONA DO SOM (a mesma divisão da tira) ----------
-// 0 = silêncio, 1 = verde (1-10 LEDs), 2 = amarelo (11-20), 3 = vermelho (21-30)
+// 0 = silêncio, 1 = verde (1-2 LEDs), 2 = amarelo (3-5), 3 = vermelho (6-8)
 int zonaDe(int nAcesos)
 {
     if (nAcesos == 0) return 0;

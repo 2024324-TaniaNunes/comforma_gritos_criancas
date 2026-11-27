@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poluição sonora</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<style>
+html,body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+#topo{height:64px;box-sizing:border-box;padding:8px 12px;text-align:center}
+button{background:#27272a;color:#fff;border:none;padding:8px 14px;font-size:14px;border-radius:8px;cursor:pointer;margin:0 3px}
+button.p{background:#3b82f6}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #eab308;outline-offset:2px}
+#msg{color:#a1a1aa;font-size:13px;margin-top:6px}
+canvas{display:block}
+</style>
+</head>
+<body>
+<div id="topo">
+  <button id="demo">Modo demonstração</button>
+  <button id="ligar" class="p">Ligar ao Arduino</button>
+  <button id="desligar" disabled>Desligar</button>
+  <button id="csv">Exportar CSV</button>
+  <button id="limpar">Limpar histórico</button>
+  <div id="msg">Fecha o Serial Monitor do PlatformIO. À primeira vez, clica em Ligar e escolhe a porta do Arduino; depois liga-se sozinho. Usa o Chrome ou o Edge.</div>
+</div>
+<div id="tela"></div>
+
+<script>
+// ---------- AJUSTES ----------
+const VERDE_ATE = 33, AMARELO_ATE = 66;       // limites do nível 0-100
+const MAX_PONTOS = 28800, CHAVE = "ruido-historico-v1";
+const LEG = 100;                              // altura da legenda em baixo
+const MAX_BOLAS = 700;
+
+const TEXTO = {s:"Silêncio", v:"Normal", a:"Atenção: o barulho está a aumentar", r:"Muito barulho!"};
+const NOME = {s:"Silêncio", v:"Normal", a:"Atenção", r:"Muito barulho"};
+const ANCORAS = [[15,[34,197,94]], [50,[245,180,20]], [85,[239,68,68]]];   // verde, amarelo, vermelho
+
+let historico = [], atual = {nivel:0, zona:"s"}, bolas = [], est = null;
+let acumula = {soma:0, n:0, max:0, inicio:0}, recebeu = false;
+let porta = null, leitor = null, buffer = "";
+let demo = false, ultimoDemo = 0, ultimaLinha = "";
+
+const $ = id => document.getElementById(id);
+const zonaDe = n => n <= 0 ? "s" : n <= VERDE_ATE ? "v" : n <= AMARELO_ATE ? "a" : "r";
+
+// cor da bolinha conforme o nível (degradê verde -> amarelo -> vermelho)
+function corNivel(n){
+  if (n <= 0) return [161,161,170];
+  if (n <= ANCORAS[0][0]) return ANCORAS[0][1];
+  for (let i = 0; i < 2; i++){
+    if (n <= ANCORAS[i+1][0]){
+      const f = (n - ANCORAS[i][0]) / (ANCORAS[i+1][0] - ANCORAS[i][0]);
+      return ANCORAS[i][1].map((v, k) => v + (ANCORAS[i+1][1][k] - v) * f);
+    }
+  }
+  return ANCORAS[2][1];
+}
+
+// ---------- GUARDAR / CARREGAR ----------
+function guardar(){ try{ localStorage.setItem(CHAVE, JSON.stringify({historico})); }catch(e){} }
+function carregar(){ try{ const d = JSON.parse(localStorage.getItem(CHAVE)); if (d) historico = d.historico || []; }catch(e){} }
+
+// ---------- RECEBER DADOS ("D,leitura,nivel,leds", texto "LEDs: 3/8" ou só um número 0-100) ----------
+function processar(linha){
+  ultimaLinha = linha.trim();
+  const p = ultimaLinha.split(",");
+  let nivel;
+  const m = linha.match(/LEDs:\s*(\d+)\s*\/\s*(\d+)/);
+  if (m) nivel = (+m[1]) / (+m[2]) * 100;
+  else if (p[0] === "D" && p.length >= 4) nivel = +p[2];
+  else if (p.length === 1 && p[0] !== "") nivel = +p[0];
+  else return;
+  if (isNaN(nivel)) return;
+  recebeu = true;
+  atual = {nivel, zona:zonaDe(nivel)};
+  const agora = Date.now();
+  if (!acumula.inicio) acumula.inicio = agora;
+  acumula.soma += nivel; acumula.n++; acumula.max = Math.max(acumula.max, nivel);
+  if (agora - acumula.inicio >= 1000){            // 1 ponto de histórico por segundo
+    const media = acumula.soma / acumula.n;
+    historico.push({t:agora, media:Math.round(media*10)/10, max:acumula.max, zona:zonaDe(media)});
+    if (historico.length > MAX_PONTOS) historico.shift();
+    acumula = {soma:0, n:0, max:0, inicio:0};
+  }
+}
+
+async function ligar(p){
+  if (!("serial" in navigator)){ $("msg").textContent = "Abre esta página no Google Chrome ou no Edge."; return; }
+  try{ porta = p || await navigator.serial.requestPort(); await porta.open({baudRate:9600}); }
+  catch(e){ $("msg").textContent = "Não consegui abrir a porta. Fecha o Serial Monitor e tenta outra vez."; return; }
+  demo = false; $("demo").textContent = "Modo demonstração";
+  $("msg").textContent = "Ligado. O Arduino reinicia: fiquem 2 segundos em silêncio para calibrar.";
+  $("ligar").disabled = true; $("desligar").disabled = false;
+  leitor = porta.readable.getReader();
+  const dec = new TextDecoder();
+  try{
+    while (true){
+      const {value, done} = await leitor.read();
+      if (done) break;
+      buffer += dec.decode(value, {stream:true});
+      const linhas = buffer.split("\n"); buffer = linhas.pop();
+      linhas.forEach(processar);
+    }
+  }catch(e){ $("msg").textContent = "Ligação perdida."; }
+  leitor.releaseLock(); await porta.close().catch(()=>{});
+  $("ligar").disabled = false; $("desligar").disabled = true;
+  $("msg").textContent = "Desligado. Já podes fazer Upload no PlatformIO.";
+}
+
+// ---------- p5.js ----------
+const alturaTela = () => Math.max(300, window.innerHeight - 64);
+
+function setup(){
+  createCanvas(window.innerWidth, alturaTela()).parent("tela");
+  carregar();
+  setInterval(guardar, 5000);
+  $("ligar").onclick = () => ligar();
+  $("demo").onclick = () => {
+    demo = !demo;
+    $("demo").textContent = demo ? "Parar demonstração" : "Modo demonstração";
+    $("msg").textContent = demo ? "A simular som. Carrega no ecrã e arrasta para cima e para baixo para controlar o nível." : "Demonstração parada.";
+  };
+  if ("serial" in navigator){
+    navigator.serial.getPorts().then(ps => { if (ps.length){ $("msg").textContent = "A ligar ao Arduino..."; ligar(ps[0]); } });
+    navigator.serial.addEventListener("connect", () => navigator.serial.getPorts().then(ps => { if (ps.length && !$("ligar").disabled) ligar(ps[0]); }));
+  }
+  $("desligar").onclick = () => leitor && leitor.cancel();
+  $("limpar").onclick = () => { historico = []; est = null; guardar(); };
+  $("csv").onclick = exportar;
+}
+function windowResized(){ resizeCanvas(window.innerWidth, alturaTela()); }
+
+function calcular(){
+  const n = historico.length; if (!n){ est = null; return; }
+  let soma = 0, mx = 0;
+  historico.forEach(d => { soma += d.media; mx = Math.max(mx, d.max); });
+  est = {media:soma/n, max:mx};
+}
+
+function nascer(){
+  const n = atual.nivel;
+  let quantas = n / 100 * 2.2;                       // mais som = mais bolinhas
+  quantas = Math.floor(quantas) + (random() < quantas % 1 ? 1 : 0);
+  if (n <= 0 && random() < 0.02) quantas = 1;        // em silêncio, só uma bolinha ténue de vez em quando
+  for (let i = 0; i < quantas && bolas.length < MAX_BOLAS; i++){
+    bolas.push({x:random(30, width - 30), y:random(30, height - LEG - 30),
+                r:(n <= 0 ? random(3, 6) : random(5, 12) + n * 0.35),
+                vy:random(-0.5, -0.1), vx:random(-0.2, 0.2),
+                nasc:frameCount, vida:random(120, 220), cor:corNivel(n)});
+  }
+}
+
+function draw(){
+  background(0);
+  if (frameCount % 30 === 0) calcular();
+  if (demo && millis() - ultimoDemo > 100){          // som simulado
+    ultimoDemo = millis();
+    let v = Math.pow(noise(millis() / 1800), 1.6) * 130 + (noise(millis() / 600 + 50) > 0.68 ? 25 : 0);
+    if (mouseIsPressed) v = map(mouseY, height * 0.85, height * 0.1, 0, 100, true);
+    processar("D,0," + Math.round(constrain(v, 0, 100)) + ",0");
+  }
+  nascer();
+
+  noStroke();
+  for (let i = bolas.length - 1; i >= 0; i--){
+    const b = bolas[i], idade = frameCount - b.nasc;
+    if (idade > b.vida){ bolas.splice(i, 1); continue; }
+    b.x += b.vx; b.y += b.vy;
+    const surge = Math.min(1, idade / 14), sai = 1 - idade / b.vida;
+    const d = b.r * 2 * (1 - Math.pow(1 - surge, 3));     // a bolinha "aparece" a crescer
+    fill(b.cor[0], b.cor[1], b.cor[2], 30 * sai); circle(b.x, b.y, d * 1.7);   // brilho suave
+    fill(b.cor[0], b.cor[1], b.cor[2], 235 * sai); circle(b.x, b.y, d);
+  }
+
+  if (!recebeu && !demo){
+    fill("#71717a"); textAlign(CENTER, CENTER); textSize(18);
+    text("À espera do som... liga ao Arduino ou experimenta o modo demonstração", width / 2, (height - LEG) / 2);
+  }
+  legenda();
+}
+
+function legenda(){
+  const y0 = height - LEG, z = atual.zona, c = corNivel(atual.nivel);
+  stroke("#27272a"); strokeWeight(1); line(0, y0, width, y0); noStroke();
+
+  // linha 1: mensagem atual e dados
+  fill(c[0], c[1], c[2]); circle(36, y0 + 30, 18);
+  fill(255); textAlign(LEFT, CENTER); textSize(22); text(TEXTO[z], 56, y0 + 30);
+  fill("#d4d4d8"); textAlign(RIGHT, CENTER); textSize(16);
+  text(`Nível ${Math.round(atual.nivel)}` + (est ? `    Média ${est.media.toFixed(0)}    Máximo ${est.max}` : ""), width - 24, y0 + 30);
+
+  // linha 2: legenda das cores (a zona atual fica em destaque)
+  [["v", "Normal"], ["a", "Atenção"], ["r", "Muito barulho"]].forEach(([k, nome], i) => {
+    const cor = corNivel(k === "v" ? 15 : k === "a" ? 50 : 85), ativo = z === k, x = 36 + i * 170;
+    fill(cor[0], cor[1], cor[2], ativo ? 255 : 90); circle(x, y0 + 72, 14);
+    fill(255, 255, 255, ativo ? 255 : 110); textAlign(LEFT, CENTER); textSize(15); text(nome, x + 14, y0 + 72);
+  });
+  fill("#52525b"); textAlign(RIGHT, CENTER); textSize(11);
+  text("Última linha do Arduino: " + (ultimaLinha || "(nenhuma)"), width - 24, y0 + 72);
+}
+
+function exportar(){
+  const linhas = ["hora,nivel_medio,nivel_maximo,zona", ...historico.map(d => [new Date(d.t).toISOString(), d.media, d.max, NOME[d.zona]].join(","))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([linhas.join("\n")], {type:"text/csv"}));
+  a.download = "ruido-sala-de-aula.csv"; a.click();
+}
+</script>
+</body>
+</html>
