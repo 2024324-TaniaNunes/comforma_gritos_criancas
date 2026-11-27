@@ -31,11 +31,18 @@ canvas{display:block}
 // ---------- AJUSTES ----------
 const VERDE_ATE = 33, AMARELO_ATE = 66;       // limites do nível 0-100
 const MAX_PONTOS = 28800, CHAVE = "ruido-historico-v1";
-const LEG = 100;                              // altura da legenda em baixo
+const LEG = 140;                              // altura da legenda em baixo
 const MAX_BOLAS = 700;
 
 const TEXTO = {s:"Silêncio", v:"Normal", a:"Atenção: o barulho está a aumentar", r:"Muito barulho!"};
 const NOME = {s:"Silêncio", v:"Normal", a:"Atenção", r:"Muito barulho"};
+// o que o ruído faz à saúde, por cor (valores de referência da OMS e de estudos em escolas)
+const SAUDE = {
+  s:"Silêncio: a OMS recomenda menos de 35 dB nas salas de aula para se aprender bem.",
+  v:"Ruído normal de aula (50 a 75 dB): já acima dos 35 dB recomendados. Cansa, distrai e aumenta o stresse.",
+  a:"Perto dos 85 dB, o limite da OMS para 8 horas: é preciso forçar a voz e custa mais a ouvir e a concentrar.",
+  r:"Acima de 85 dB há risco para a audição: zumbido e, com a repetição, perda de audição. A 100 dB, só 15 minutos."
+};
 const ANCORAS = [[15,[34,197,94]], [50,[245,180,20]], [85,[239,68,68]]];   // verde, amarelo, vermelho
 
 let historico = [], atual = {nivel:0, zona:"s"}, bolas = [], est = null;
@@ -198,6 +205,8 @@ function legenda(){
     fill(cor[0], cor[1], cor[2], ativo ? 255 : 90); circle(x, y0 + 72, 14);
     fill(255, 255, 255, ativo ? 255 : 110); textAlign(LEFT, CENTER); textSize(15); text(nome, x + 14, y0 + 72);
   });
+  fill(c[0], c[1], c[2]); textAlign(LEFT, TOP); textSize(15);
+  text(SAUDE[z], 36, y0 + 104, width - 72, 32);
   fill("#52525b"); textAlign(RIGHT, CENTER); textSize(11);
   text("Última linha do Arduino: " + (ultimaLinha || "(nenhuma)"), width - 24, y0 + 72);
 }
