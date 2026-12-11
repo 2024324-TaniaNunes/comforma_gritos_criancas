@@ -1,37 +1,122 @@
-**POLUIÇÃO SONORA NA SALA DE AULA**
+# [Nome do projeto]
 
-`Ema Perez | 2024264`
-`Tânia Nunes | 2024324`
+> [Uma frase que descreve o objeto: «Um objeto que ___ quando ___, para ___.»]
 
-**Conceito / Motivação**
-O ruído prejudica a aprendizagem e a saúde, mas não se vê. Criámos um objeto que mostra o barulho da sala com luz e cor, para sensibilizar e recolher dados. Os avisos do ecrã (Normal, Atenção, Muito barulho) baseiam-se em estudos de saúde.
+![Fotografia principal do protótipo](media/foto-principal.jpg)
 
-**Referências**
-OMS, ruído: menos de 35 dB nas salas.
-OMS, audição segura: 85 dB, limiar do vermelho.
-Shield e Dockrell (2008): ruído e desempenho escolar.
+**Dupla:** [Nome 1] · [Nome 2]\
+**Turma:** [TJ / TL / TM]\
+**Design de Inovação · Exercício Final de Computação Física · ESELx 2026/27**
 
-**Inputs / Outputs**
-Grove Loudness Sensor (A0): mede a intensidade do som.
-Fita de 8 LEDs (D6): verde, amarelo, vermelho; caixa impressa em 3D.
-Porta série (9600 baud): Arduino → computador, linhas D,leitura,nível,LEDs. Sketch p5.js · GitHub Pages.
+---
 
-**MCU + Algoritmo**
-O Arduino calibra 2 s em silêncio, converte o som em LEDs acesos e envia o nível. Calibração: silêncio [valor], barulho [valor]; limiar = pico do silêncio + 60.
+## a) Conceito / Motivação
 
-**Referências técnicas**
-Wiki Seeed: ligação do sensor.
-Adafruit NeoPixel: controlar os LEDs.
-Web Serial API: ligar a página ao Arduino.
+[Porquê este objeto? Para quem? O que deve provocar em quem o usa? Descrever a intenção — um propósito (resolver, ajudar, informar) ou uma intenção artística/expressiva. 1 a 2 parágrafos.]
 
-**Registo do protótipo**
-Protótipo · Vídeo (60 s). O som detetado é uma gravação de aula feita por nós na sala.
+## b) Referências
 
-**Processo**
-O sensor só deteta som próximo e os LEDs perturbavam a leitura. Passámos de 30 para 8 LEDs. (com)FORMA: [articulação].
+[Referências conceptuais, artísticas e de design que sustentam o conceito. Para cada uma: link ou imagem + uma frase sobre o que se retira dela.]
 
-**Uso de IA**
-Claude (Anthropic): código, erros, valores de saúde e ajustes.
+- **[Autor / título da obra](https://link)** — [o que se retira desta referência]
+- **[Autor / título da obra](https://link)** — [o que se retira desta referência]
 
-**LINKS**
-Drive: https://drive.google.com/drive/folders/1ikfZ4hhb_iQcy61sS2elIzuJ5X-PorhH?usp=sharing
+![Referência visual](media/referencia-01.jpg)
+
+## c) Inputs / Outputs
+
+### Componentes
+
+| Componente | Quantidade | Função no projeto | Input / Output |
+|------------|-----------:|-------------------|----------------|
+| Arduino UNO | 1 | Microcontrolador (MCU) | — |
+| [ex.: LDR + resistência 10 kΩ] | [1] | [o que sente] | Input |
+| [ex.: LED + resistência 220 Ω] | [1] | [o que faz] | Output |
+| [ex.: breadboard, fios, cabo USB] | [—] | [ligações e alimentação] | — |
+
+### Ligação ao computador (se existir)
+
+[Apagar esta secção se o projeto não usar o computador.]
+
+| Sentido | O que circula pela porta série | Exemplo |
+|---------|--------------------------------|---------|
+| Computador → Arduino (input) | [ex.: tecla premida, volume do microfone, dados da webcam] | [o que provoca no objeto] |
+| Arduino → Computador (output) | [ex.: valor do sensor enviado com `Serial.println()`] | [o que aparece no ecrã / projetor / som] |
+
+- **Sketch p5.js:** [link para o repositório]
+- **GitHub Pages:** [link para a página]
+
+## Esquema do circuito
+
+[Esquema desenhado (Tinkercad, Fritzing ou à mão) e/ou fotografia legível da montagem. Indicar os pinos usados.]
+
+![Esquema do circuito](media/esquema.png)
+
+| Pino do Arduino | Ligado a |
+|-----------------|----------|
+| [A0] | [sinal do LDR] |
+| [13] | [LED] |
+| 5V / GND | [alimentação] |
+
+## d) MCU + Algoritmo
+
+### Como funciona
+
+[Explicar a lógica: o que acontece no `setup()` (uma vez) e a cada volta do `loop()`. Pode ser texto, fluxograma ou pseudocódigo.]
+
+```text
+SE [condição, ex.: valor do sensor < limiar]
+ENTÃO [ação, ex.: liga o LED]
+SENÃO [ação, ex.: desliga o LED]
+```
+
+### Calibração
+
+[Valores lidos no Serial Monitor e limiares escolhidos.]
+
+| Situação | Valor lido |
+|----------|-----------:|
+| [ex.: luz ambiente] | [ ] |
+| [ex.: sensor tapado] | [ ] |
+| **Limiar escolhido** | **[ ]** |
+
+### Código
+
+O código está em [`src/main.cpp`](src/main.cpp) (projeto PlatformIO) e está comentado.
+
+## e) Referências técnicas
+
+[Outros projetos e soluções semelhantes, tutoriais e documentação usados. Para cada um: link + o que foi aproveitado.]
+
+- **[Título do tutorial / projeto](https://link)** — [o que foi aproveitado: circuito, parte do código, biblioteca…]
+- **[Título do tutorial / projeto](https://link)** — [o que foi aproveitado]
+
+## Registo do protótipo
+
+[Fotografias do protótipo e vídeo de demonstração (máx. 60 s).]
+
+![Protótipo em uso](media/prototipo-01.jpg)
+
+**Vídeo:** [link para YouTube / Vimeo, ou ficheiro em `media/`]
+
+## Processo
+
+[Dificuldades, iterações e decisões: o que não funcionou à primeira, o que mudou e porquê. Possível articulação com o projeto (com)FORMA.]
+
+- **Iteração 1:** [ ]
+- **Iteração 2:** [ ]
+
+## Uso de IA
+
+[Que ferramentas de IA foram usadas (ChatGPT, Claude, Copilot…) e para quê. Indicar que partes do código ou do texto foram geradas ou assistidas. Se não foi usada, escrever «Não foi usada IA».]
+
+---
+
+## Como reproduzir este projeto
+
+1. Clonar o repositório e abri-lo no VSCode com a extensão **PlatformIO** (**PIO Home → Projects → Add Existing**).
+2. Montar o circuito segundo o [esquema](#esquema-do-circuito).
+3. Ligar o Arduino por USB e fazer **Upload**.
+4. Abrir o **Serial Monitor** (9600 baud) para ver os valores lidos.
+
+Guia completo: [Computação Física com Arduino](https://hacktoimprove.com/classes/Recursos/ComputacaoFisicaArduino/)
