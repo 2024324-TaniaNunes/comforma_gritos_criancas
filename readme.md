@@ -1,14 +1,34 @@
-**POLUIÇÃO SONORA EM SALA DE AULA**
+**POLUIÇÃO SONORA NA SALA DE AULA**
 
 `Ema Perez | 2024264`
 `Tânia Nunes | 2024324`
 
-O projeto consiste na criação de um objeto interativo que transforma o ruído de uma sala de aula numa representação visual, permitindo compreender o impacto do barulho no ambiente e na saúde.
+**Conceito / Motivação**
+O ruído prejudica a aprendizagem e a saúde, mas não se vê. Criámos um objeto que mostra o barulho da sala com luz e cor, para sensibilizar e recolher dados. Os avisos do ecrã (Normal, Atenção, Muito barulho) baseiam-se em estudos de saúde.
 
-Conceito: A poluição sonora é frequentemente ignorada por não ser visível. Pretende-se, assim, tornar o som percetível através da luz e da cor, funcionando como um semáforo: verde representa um nível de ruído normal, amarelo indica atenção e vermelho alerta para níveis elevados, associados a stresse, dificuldades de concentração e problemas auditivos.
+**Referências**
+OMS, ruído: menos de 35 dB nas salas.
+OMS, audição segura: 85 dB, limiar do vermelho.
+Shield e Dockrell (2008): ruído e desempenho escolar.
 
-Funcionamento e código: O objeto utiliza um Arduino Uno, um sensor de som Grove loudness e uma fita de oito LEDs. O sensor capta a intensidade sonora e o código processa os valores, fazendo variar a quantidade e a cor dos LEDs conforme o ruído aumenta. Em simultâneo, através de p5.js, uma página web apresenta bolinhas animadas, indicadores de intensidade, mensagens de alerta e um histórico dos níveis de som, exportável em CSV.
+**Inputs / Outputs**
+Grove Loudness Sensor (A0): mede a intensidade do som.
+Fita de 8 LEDs (D6): verde, amarelo, vermelho; caixa impressa em 3D.
+Porta série (9600 baud): Arduino → computador, linhas D,leitura,nível,LEDs. Sketch p5.js · GitHub Pages.
 
-Utilização da inteligência artificial: Recorremos ao Claude (Anthropic) como ferramenta de apoio à programação, correção de erros, pesquisa de valores de referência sobre ruído e saúde e desenvolvimento da visualização. Através de testes e ajustes, aperfeiçoámos o funcionamento do objeto e a sua componente visual, tornando a experiência mais intuitiva e interativa.
+**MCU + Algoritmo**
+O Arduino calibra 2 s em silêncio, converte o som em LEDs acesos e envia o nível. Calibração: silêncio [valor], barulho [valor]; limiar = pico do silêncio + 60.
 
-Link da drive: https://drive.google.com/drive/folders/1ikfZ4hhb_iQcy61sS2elIzuJ5X-PorhH?usp=drive_link
+**Referências técnicas**
+Wiki Seeed: ligação do sensor.
+Adafruit NeoPixel: controlar os LEDs.
+Web Serial API: ligar a página ao Arduino.
+
+**Registo do protótipo**
+Protótipo · Vídeo (60 s). O som detetado é uma gravação de aula feita por nós na sala.
+
+**Processo**
+O sensor só deteta som próximo e os LEDs perturbavam a leitura. Passámos de 30 para 8 LEDs. (com)FORMA: [articulação].
+
+**Uso de IA**
+Claude (Anthropic): código, erros, valores de saúde e ajustes.
