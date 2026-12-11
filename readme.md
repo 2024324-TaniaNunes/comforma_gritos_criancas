@@ -32,3 +32,6 @@ O sensor só deteta som próximo e os LEDs perturbavam a leitura. Passámos de 3
 
 **Uso de IA**
 Claude (Anthropic): código, erros, valores de saúde e ajustes.
+
+**LINKS**
+Drive: https://drive.google.com/drive/folders/1ikfZ4hhb_iQcy61sS2elIzuJ5X-PorhH?usp=sharing
